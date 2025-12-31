@@ -1,0 +1,143 @@
+
+<div class="space-y-12">
+  <!-- Welcome Header -->
+  <div class="border-b border-gray-900/10 pb-6">
+    <h2 class="text-2xl font-semibold leading-7 text-gray-900">Farmer Dashboard</h2>
+    <p class="mt-1 text-sm leading-6 text-gray-600">Manage your crops, batches, and trace records.</p>
+  </div>
+
+  <!-- Forms Section -->
+  <div class="grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-2">
+    <!-- Add Crop Form -->
+    <div class="bg-white p-6 rounded-lg shadow">
+      <h3 class="text-lg font-semibold leading-7 text-gray-900">Add a New Crop</h3>
+      <form [formGroup]="addCropForm" (ngSubmit)="onAddCrop()" class="mt-4 space-y-4">
+        <div>
+          <label for="cropName" class="block text-sm font-medium text-gray-700">Crop Name</label>
+          <input type="text" formControlName="name" id="cropName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+        </div>
+        <div>
+          <label for="cropType" class="block text-sm font-medium text-gray-700">Crop Type</label>
+          <input type="text" formControlName="type" id="cropType" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+        </div>
+        <div>
+          <label for="expectedYield" class="block text-sm font-medium text-gray-700">Expected Yield (kg)</label>
+          <input type="number" formControlName="yield" id="expectedYield" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+        </div>
+        <div>
+          <label for="plantationDate" class="block text-sm font-medium text-gray-700">Plantation Date</label>
+          <input type="date" formControlName="plantationDate" id="plantationDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+        </div>
+        <div class="text-right">
+          <button type="submit" [disabled]="addCropForm.invalid" class="inline-flex justify-center rounded-md border border-transparent bg-green-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50">Add Crop</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Create Batch Form -->
+    <div class="bg-white p-6 rounded-lg shadow">
+      <h3 class="text-lg font-semibold leading-7 text-gray-900">Create a New Batch</h3>
+      <form [formGroup]="addBatchForm" (ngSubmit)="onAddBatch()" class="mt-4 space-y-4">
+        <div>
+          <label for="batchCrop" class="block text-sm font-medium text-gray-700">Select Crop</label>
+          <select formControlName="cropId" id="batchCrop" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+            <option value="" disabled>Choose a crop</option>
+            @for(crop of crops(); track crop.id) {
+              <option [value]="crop.id">{{crop.name}}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label for="batchQuantity" class="block text-sm font-medium text-gray-700">Quantity (kg)</label>
+          <input type="number" formControlName="quantity" id="batchQuantity" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+        </div>
+        <div>
+          <label for="harvestDate" class="block text-sm font-medium text-gray-700">Harvest Date</label>
+          <input type="date" formControlName="harvestDate" id="harvestDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm">
+        </div>
+        <div class="text-right">
+          <button type="submit" [disabled]="addBatchForm.invalid" class="inline-flex justify-center rounded-md border border-transparent bg-green-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50">Create Batch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Tables Section -->
+  <div class="space-y-10">
+    <!-- My Crops Table -->
+    <div>
+      <h3 class="text-lg font-semibold leading-7 text-gray-900">My Crops</h3>
+      <div class="mt-4 flow-root">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead>
+                <tr>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Crop Name</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Type</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Yield (kg)</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Planted On</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                @for (crop of crops(); track crop.id) {
+                  <tr>
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">{{ crop.name }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ crop.type }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ crop.yield }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ crop.plantationDate }}</td>
+                  </tr>
+                } @empty {
+                   <tr>
+                     <td colspan="4" class="text-center py-4 text-sm text-gray-500">No crops added yet.</td>
+                   </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- My Batches Table -->
+    <div>
+      <h3 class="text-lg font-semibold leading-7 text-gray-900">My Batches</h3>
+      <div class="mt-4 flow-root">
+        <div class="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
+          <div class="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
+            <table class="min-w-full divide-y divide-gray-300">
+              <thead>
+                <tr>
+                  <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-0">Batch ID</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Crop</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Quantity (kg)</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Harvest Date</th>
+                  <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-200 bg-white">
+                @for (batch of batches(); track batch.id) {
+                  <tr>
+                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-0">{{ batch.id }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ batch.cropName }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ batch.quantity }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ batch.harvestDate }}</td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                      <span [class]="'inline-flex items-center rounded-md px-2 py-1 text-xs font-medium ring-1 ring-inset ' + (batch.status === 'Harvested' ? 'bg-blue-50 text-blue-700 ring-blue-600/20' : batch.status === 'In Transit' ? 'bg-yellow-50 text-yellow-800 ring-yellow-600/20' : 'bg-green-50 text-green-700 ring-green-600/20')">
+                          {{ batch.status }}
+                      </span>
+                    </td>
+                  </tr>
+                } @empty {
+                   <tr>
+                     <td colspan="5" class="text-center py-4 text-sm text-gray-500">No batches created yet.</td>
+                   </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
